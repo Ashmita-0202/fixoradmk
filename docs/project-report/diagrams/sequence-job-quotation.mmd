@@ -1,0 +1,67 @@
+sequenceDiagram
+    actor Technician
+    actor Customer
+    participant UI as React frontend
+    participant BookingController
+    participant Mediator as MediatR
+    participant Handler as Application handler
+    participant BookingService as BookingServices
+    participant PaymentService as PaymentServices
+    participant Store as UnitOfWork / EF Core
+    participant DB as SQL Server
+
+    Technician->>UI: Open eligible job requests
+    UI->>BookingController: GET /api/Booking/job-requests
+    BookingController->>Mediator: Send GetJobRequestsQuery
+    Mediator->>Handler: Dispatch query
+    Handler->>BookingService: GetJobRequests()
+    BookingService->>Store: Read eligible bookings/payment records
+    Store->>DB: Query bookings and payments
+    DB-->>Store: Matching records
+    Store-->>BookingService: Requests
+    BookingService-->>UI: Request list
+
+    Technician->>UI: Accept selected job
+    UI->>BookingController: PATCH /api/Booking/{id}/accept
+    BookingController->>Mediator: Send AcceptJobCommand
+    Mediator->>Handler: Dispatch command
+    Handler->>BookingService: AcceptJob(bookingId, technicianId)
+    BookingService->>Store: Update assigned booking
+    Store->>DB: Persist assignment/status
+    DB-->>Store: Save result
+    BookingService-->>UI: Updated booking
+
+    Technician->>UI: Start diagnosis
+    UI->>BookingController: PATCH /api/Booking/{id}/status
+    BookingController->>Mediator: Send UpdateJobStatusCommand
+    Mediator->>Handler: Dispatch command
+    Handler->>BookingService: UpdateJobStatus(bookingId, technicianId, InProgress)
+    BookingService->>Store: Persist job status
+    Store->>DB: Save status
+    DB-->>Store: Save result
+    BookingService-->>UI: Updated booking
+
+    Technician->>UI: Submit repair quotation
+    UI->>BookingController: POST /api/Booking/{id}/quotation
+    BookingController->>PaymentService: CreateQuotation(technicianId, bookingId, amounts)
+    PaymentService->>Store: Verify assigned technician and job state; add quotation
+    Store->>DB: Persist quotation
+    DB-->>Store: Save result
+    PaymentService-->>UI: Quotation details
+
+    Customer->>UI: Review and approve quotation
+    UI->>BookingController: POST /api/Booking/{id}/quotation/approve + Idempotency-Key
+    BookingController->>PaymentService: ApproveQuotation(customerId, bookingId, method, key)
+    PaymentService->>Store: Verify customer and pending quotation
+    alt Amount due is greater than zero
+        PaymentService->>Store: Approve quotation and add balance payment
+        Store->>DB: Persist approval and payment record
+        DB-->>Store: Save result
+        PaymentService-->>UI: Balance checkout session
+        UI-->>Customer: Continue with applicable balance-payment method
+    else No balance due
+        PaymentService->>Store: Approve quotation without creating a payment record
+        Store->>DB: Persist quotation approval
+        DB-->>Store: Save result
+        PaymentService-->>UI: Zero-amount succeeded session
+    end

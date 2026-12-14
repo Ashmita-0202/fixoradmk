@@ -1,0 +1,37 @@
+flowchart TD
+    Visitor([Visitor]) --> Auth{Authenticated?}
+    Auth -- No --> SignIn[Sign in or customer registration]
+    SignIn --> Auth
+    Auth -- Yes --> Browse[Browse active service categories]
+    Browse --> Details[Choose category and enter date, time, address, optional notes]
+    Details --> Start[Submit visit checkout request]
+    Start --> Amount[API derives visit fee from selected category]
+    Amount --> Method{Selected payment method}
+
+    Method -- Khalti / eSewa --> Provider[Continue with payment provider]
+    Provider --> Verify[API verifies provider transaction]
+    Method -- Bank transfer --> Transfer[Submit bank transfer reference]
+    Transfer --> AdminReview[Administrator reviews bank transfer]
+    Method -- Cash --> CashDue[Visit fee awaits technician collection]
+
+    Verify --> Eligible{Booking/payment eligible for technician queue?}
+    AdminReview --> Eligible
+    CashDue --> Eligible
+    Eligible -- Not yet --> Pending[Payment or booking remains pending]
+    Pending --> Eligible
+    Eligible -- Yes --> Queue[Eligible unassigned request appears to technicians]
+
+    Queue --> Accept[Technician accepts job]
+    Accept --> Work[Technician updates job status]
+    Work --> Quote{Repair quotation required?}
+    Quote -- Yes --> SubmitQuote[Technician submits quotation]
+    SubmitQuote --> CustomerDecision[Customer reviews quotation]
+    CustomerDecision --> Approved{Customer approves?}
+    Approved -- Yes --> Balance[Customer proceeds with balance-payment flow]
+    Approved -- No --> NotApproved[Quotation not approved; subsequent process not confirmed]
+    Quote -- No --> Complete[Technician completes service]
+    Balance --> Complete
+    Complete --> Review[Customer may submit a review where eligible]
+
+    classDef pending fill:#fff4d6,stroke:#b7791f,color:#333;
+    class Pending,CashDue,NotApproved pending;

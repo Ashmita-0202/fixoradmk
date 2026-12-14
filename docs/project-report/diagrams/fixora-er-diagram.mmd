@@ -1,0 +1,63 @@
+erDiagram
+    USERS {
+        uniqueidentifier Id PK
+        string Email
+        int UserRole
+    }
+    CUSTOMERS {
+        uniqueidentifier Id PK
+        string Email
+        string PhoneNumber
+    }
+    SERVICE_CATEGORIES {
+        string Id PK
+        string CategoryName
+        decimal BaseServiceCharge
+    }
+    BOOKINGS {
+        string Id PK
+        string CustomerId
+        string ServiceCategoryId
+        string TechnicianId
+        int Status
+        decimal Amount
+    }
+    TECHNICIAN_PROFILES {
+        string Id PK
+        string UserId
+        int ApprovalStatus
+        boolean IsActive
+    }
+    PAYMENTS {
+        string Id PK
+        string BookingId FK
+        int Purpose
+        int Method
+        int Status
+        decimal Amount
+    }
+    REPAIR_QUOTATIONS {
+        string Id PK
+        string BookingId FK
+        decimal TotalAmount
+        decimal AmountDue
+        int Status
+    }
+    REVIEWS {
+        string Id PK
+        string BookingId
+        string CustomerId
+        string TechnicianId
+        int Rating
+    }
+    NOTIFICATIONS {
+        string Id PK
+        string UserId
+        boolean IsRead
+    }
+
+    BOOKINGS ||--o{ PAYMENTS : "BookingId FK, restrict delete"
+    BOOKINGS ||--o| REPAIR_QUOTATIONS : "unique BookingId FK, restrict delete"
+
+    %% Other ID-named columns are scalar references without configured database foreign keys.
+    %% Reviews.BookingId has a unique index but no configured FK to Bookings.

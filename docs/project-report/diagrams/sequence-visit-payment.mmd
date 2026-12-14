@@ -1,0 +1,51 @@
+sequenceDiagram
+    actor Customer
+    participant UI as React frontend
+    participant Controller as PaymentsController
+    participant Service as PaymentServices
+    participant Store as UnitOfWork / EF Core
+    participant DB as SQL Server
+    participant Gateway as Khalti or eSewa
+
+    Customer->>UI: Select service, visit details, payment method
+    UI->>Controller: POST /api/Payments/booking/visit + Idempotency-Key
+    Controller->>Service: StartVisitPayment(customerId, request, key)
+    Service->>Store: Load active service category
+    Store->>DB: Read category
+    DB-->>Store: Category and configured fee
+    Service->>Service: Derive amount from category; create AwaitingPayment booking
+    Service->>Store: Add booking and visit-fee payment record
+    Store->>DB: Save booking and payment
+    DB-->>Store: Save result
+    alt Khalti checkout
+        Service->>Gateway: Initiate checkout
+        Gateway-->>Service: Checkout URL and provider reference
+    else eSewa checkout
+        Service->>Service: Prepare transaction reference and checkout fields
+    else Bank transfer or cash
+        Service->>Service: Keep payment in pending or collection state
+    end
+    Service-->>Controller: Payment session
+    Controller-->>UI: Checkout URL/fields and payment status
+    UI-->>Customer: Continue to provider or show transfer/cash instructions
+
+    opt Khalti/eSewa provider verification
+        alt Khalti
+            Customer->>Gateway: Complete provider checkout
+            Gateway-->>UI: Return customer to Fixora
+        else eSewa
+            UI->>Gateway: Submit eSewa checkout form
+            Customer->>Gateway: Complete provider checkout
+            Gateway-->>UI: Return customer to Fixora
+        end
+        UI->>Controller: POST /api/Payments/{paymentId}/verify
+        Controller->>Service: VerifyGatewayPayment(customerId, paymentId, reference)
+        Service->>Gateway: Verify transaction with provider
+        Gateway-->>Service: Transaction status and amount
+        Service->>Service: Check transaction ownership/reference and expected amount
+        Service->>Store: Update payment and booking state on success
+        Store->>DB: Persist verification result
+        DB-->>Store: Save result
+        Service-->>Controller: Verified payment
+        Controller-->>UI: Payment and booking response
+    end

@@ -1,0 +1,146 @@
+classDiagram
+    class User {
+        +Guid Id
+        +string FirstName
+        +string LastName
+        +string Email
+        +string PasswordHash
+        +UserRole UserRole
+        +string PasswordResetToken
+        +DateTime PasswordResetTokenExpiry
+    }
+    class Customer {
+        +Guid Id
+        +string FirstName
+        +string LastName
+        +string Email
+        +string PhoneNumber
+        +string Address
+        +bool IsActive
+    }
+    class ServiceCategory {
+        +string Id
+        +string CategoryName
+        +decimal BaseServiceCharge
+        +bool IsActive
+    }
+    class Booking {
+        +string Id
+        +string CustomerId
+        +string ServiceCategoryId
+        +string TechnicianId
+        +DateTime ScheduledDate
+        +string ScheduledTime
+        +decimal Amount
+        +BookingStatus Status
+        +bool PaymentRequired
+    }
+    class TechnicianProfile {
+        +string Id
+        +string UserId
+        +string Specialty
+        +string City
+        +int ExperienceYears
+        +TechnicianApprovalStatus ApprovalStatus
+        +bool IsActive
+    }
+    class PaymentRecord {
+        +string Id
+        +string BookingId
+        +PaymentPurpose Purpose
+        +PaymentMethod Method
+        +decimal Amount
+        +PaymentStatus Status
+        +string IdempotencyKey
+    }
+    class RepairQuotation {
+        +string Id
+        +string BookingId
+        +decimal LaborAmount
+        +decimal PartsAmount
+        +decimal TotalAmount
+        +decimal VisitingFeeCredit
+        +decimal AmountDue
+        +QuotationStatus Status
+    }
+    class Review {
+        +string Id
+        +string BookingId
+        +string CustomerId
+        +string TechnicianId
+        +int Rating
+    }
+    class Notification {
+        +string Id
+        +string UserId
+        +string Type
+        +string Title
+        +bool IsRead
+    }
+
+    class UserRole {
+        <<enumeration>>
+        Admin
+        Technician
+        Customer
+    }
+    class BookingStatus {
+        <<enumeration>>
+        Pending
+        Scheduled
+        InProgress
+        Completed
+        Cancelled
+        AwaitingPayment
+    }
+    class PaymentPurpose {
+        <<enumeration>>
+        VisitFee
+        Balance
+    }
+    class PaymentMethod {
+        <<enumeration>>
+        Khalti
+        Esewa
+        BankTransfer
+        Cash
+    }
+    class PaymentStatus {
+        <<enumeration>>
+        Pending
+        PendingVerification
+        PendingCollection
+        Succeeded
+        Failed
+        Cancelled
+    }
+    class QuotationStatus {
+        <<enumeration>>
+        PendingCustomerApproval
+        Approved
+        Rejected
+    }
+    class TechnicianApprovalStatus {
+        <<enumeration>>
+        Pending
+        Approved
+        Rejected
+    }
+
+    Booking "1" <-- "0..*" PaymentRecord : BookingId FK
+    Booking "1" <-- "0..1" RepairQuotation : unique BookingId FK
+    Booking ..> User : CustomerId scalar user ID, no FK
+    Booking ..> ServiceCategory : ServiceCategoryId scalar, no FK
+    Booking ..> User : TechnicianId scalar, no FK
+    TechnicianProfile ..> User : UserId scalar, no FK
+    Review ..> Booking : unique BookingId scalar, no FK
+    Review ..> User : CustomerId and TechnicianId scalar, no FK
+    Notification ..> User : UserId scalar, no FK
+
+    User --> UserRole
+    Booking --> BookingStatus
+    PaymentRecord --> PaymentPurpose
+    PaymentRecord --> PaymentMethod
+    PaymentRecord --> PaymentStatus
+    RepairQuotation --> QuotationStatus
+    TechnicianProfile --> TechnicianApprovalStatus

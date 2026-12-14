@@ -1,0 +1,62 @@
+flowchart LR
+    Visitor([Visitor])
+    Customer([Customer])
+    Technician([Technician])
+    Admin([Administrator])
+    Gateway([Khalti / eSewa])
+
+    subgraph Fixora["Fixora online repair service platform"]
+        UC1[Sign in]
+        UC2[Register customer account]
+        UC3[Browse service categories]
+        UC4[Create booking and start visit payment]
+        UC5[View or cancel own booking]
+        UC6[Review quotation and start balance payment]
+        UC7[Manage profile]
+        UC8[Submit eligible service review]
+
+        UT1[View eligible job requests]
+        UT2[Accept a job]
+        UT3[View jobs and update status]
+        UT4[Submit repair quotation]
+        UT5[Manage technician profile]
+        UT6[View earnings]
+        UT7[Collect cash payment]
+
+        UA1[View dashboard and customer records]
+        UA2[Manage service categories]
+        UA3[Review technician applications]
+        UA4[Manage technician records]
+        UA5[Review bookings]
+        UA6[Review bank transfers]
+
+        Pay[Verify provider transaction]
+    end
+
+    Visitor --- UC1
+    Visitor --- UC2
+    Customer --- UC1
+    Customer --- UC2
+    Customer --- UC3
+    Customer --- UC4
+    Customer --- UC5
+    Customer --- UC6
+    Customer --- UC7
+    Customer --- UC8
+    Technician --- UC1
+    Technician --- UT1
+    Technician --- UT2
+    Technician --- UT3
+    Technician --- UT4
+    Technician --- UT5
+    Technician --- UT6
+    Technician --- UT7
+    Admin --- UC1
+    Admin --- UA1
+    Admin --- UA2
+    Admin --- UA3
+    Admin --- UA4
+    Admin --- UA5
+    Admin --- UA6
+    Customer --- Pay
+    Gateway --- Pay

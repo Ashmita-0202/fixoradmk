@@ -1,0 +1,39 @@
+flowchart LR
+    subgraph Client["Client"]
+        Browser[Web browser]
+        SPA[React and TypeScript SPA]
+        Router[React Router role portals]
+        Axios[Axios service modules]
+        Browser --> SPA
+        SPA --> Router
+        SPA --> Axios
+    end
+
+    subgraph ApiHost["ASP.NET Core Web API - net8.0"]
+        Controllers[API controllers]
+        Auth[JWT authentication and role policies]
+        Mediator[MediatR commands and queries]
+        Handlers[Application handlers and FluentValidation]
+        ServiceContracts[Application service interfaces]
+        Controllers --> Auth
+        Controllers -->|CQRS controller paths| Mediator
+        Mediator --> Handlers
+        Handlers --> ServiceContracts
+        Controllers -->|Direct service paths, including payments| ServiceContracts
+    end
+
+    subgraph Infrastructure["Infrastructure and persistence"]
+        Services[Infrastructure service implementations]
+        UoW[Unit of Work and repositories]
+        EF[EF Core ApplicationDbContext]
+        SQL[(Microsoft SQL Server)]
+        Services --> UoW
+        UoW --> EF
+        EF --> SQL
+    end
+
+    Gateway[Khalti / eSewa provider APIs]
+
+    Axios -->|HTTP and JSON| Controllers
+    ServiceContracts --> Services
+    Services -->|HTTP provider requests and verification| Gateway
